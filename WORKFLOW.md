@@ -1,6 +1,6 @@
 # WORKFLOW — v1.3 (2026-12-10)
 
-Copie de la version maître tenue par Axel. Ne pas modifier dans ce dépôt.
+Version maître : ce fichier, dans le dépôt `modele-projet` (Axel687/modele-projet), modifié par PR et mergé par Axel. Dans tout autre dépôt, c'est une copie : ne pas la modifier sur place ; le changement se fait dans le modèle, puis est recopié dans les projets.
 
 ---
 
