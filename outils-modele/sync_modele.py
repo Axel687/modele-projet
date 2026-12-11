@@ -16,6 +16,8 @@ Ce qu'il fait dans chaque projet :
   contient rien d'autre qu'un `.gitkeep`, sauf les skills retirés du modèle) ;
 - ajoute à `.claude/settings.json` les règles `deny` du modèle, sans rien retirer,
   sauf celles d'EXCEPTIONS_DENY pour ce projet ;
+- ajoute `.github/` aux fichiers surveillés par le job `regles-intactes` de
+  `.github/workflows/ci.yml`, sans toucher au reste de la CI du projet ;
 - ne modifie jamais `CLAUDE.md` : il affiche les lignes du modèle qui y manquent.
 
 Il signale chaque fichier maître que le projet a modifié sur place (contenu
@@ -42,6 +44,7 @@ FICHIERS_MAITRES = [
     ".claude/skills/relecture/SKILL.md",
     ".claude/skills/propositions/SKILL.md",
     ".claude/skills/prototyper/SKILL.md",
+    "docs/contrats/_modele.md",
 ]
 VERIFY = ".claude/skills/verify/SKILL.md"
 SECTION_PROJET = "## Ce projet"
@@ -49,6 +52,9 @@ SKILLS_RETIRES = [".claude/skills/carte-architecture"]
 DOSSIERS_VIDES_RETIRES = ["docs/architecture"]
 SETTINGS = ".claude/settings.json"
 CLAUDE_SECTION = "## Ce que l'agent ne voit pas dans le code"
+CI = ".github/workflows/ci.yml"
+REGLES_ANCIEN = "-- WORKFLOW.md CLAUDE.md .claude/)"
+REGLES_NOUVEAU = "-- WORKFLOW.md CLAUDE.md .claude/ .github/)"
 
 # Règles deny du modèle que certains projets ne doivent pas recevoir.
 # Clé : nom du dépôt GitHub (sans le propriétaire).
@@ -148,6 +154,21 @@ def lignes_claude_manquantes(modele: str, projet: str) -> list[str]:
     return [l for l in puces if not re.search(r"<[^>]+>", l) and l not in projet]
 
 
+def ci_regles_etendues(texte: str) -> tuple[str | None, str | None]:
+    """Ajoute `.github/` aux fichiers surveillés par `regles-intactes`.
+
+    Rend (nouveau texte ou None si rien ne change, alerte ou None).
+    """
+    if REGLES_NOUVEAU in texte:
+        return None, None
+    if texte.count(REGLES_ANCIEN) != 1:
+        return None, (
+            f"{CI} : ligne de `regles-intactes` introuvable ou modifiée ; "
+            "ajouter `.github/` à la main"
+        )
+    return texte.replace(REGLES_ANCIEN, REGLES_NOUVEAU), None
+
+
 # --- Traitement d'un projet ---
 
 
@@ -203,6 +224,16 @@ def preparer(arbre: Path, nom: str) -> list[str]:
             else:
                 shutil.rmtree(d)
 
+    cible = arbre / CI
+    if cible.exists():
+        nouveau_ci, alerte = ci_regles_etendues(cible.read_text())
+        if alerte:
+            alertes.append(alerte)
+        if nouveau_ci is not None:
+            cible.write_text(nouveau_ci)
+    else:
+        alertes.append(f"{CI} : absent ; `regles-intactes` n'existe pas dans ce projet")
+
     deny_modele = (
         json.loads(lire_modele(SETTINGS)).get("permissions", {}).get("deny", [])
     )
@@ -231,7 +262,8 @@ def corps_pr(version: str, alertes: list[str], manquantes: list[str], stat: str)
         "",
         (
             "Les fichiers maîtres sont copiés tels quels. `verify` garde sa section « Ce projet ». "
-            "`.claude/settings.json` reçoit les règles `deny` du modèle, sans rien perdre."
+            "`.claude/settings.json` reçoit les règles `deny` du modèle, sans rien perdre. "
+            "Dans `.github/workflows/ci.yml`, seul le job `regles-intactes` change : il surveille aussi `.github/`."
         ),
         "",
         "## Écarts au modèle",
@@ -251,7 +283,7 @@ def corps_pr(version: str, alertes: list[str], manquantes: list[str], stat: str)
         "## Merge",
         "",
         (
-            "La PR modifie `WORKFLOW.md` et `.claude/` : `regles-intactes` échoue, c'est voulu. "
+            "La PR modifie `WORKFLOW.md`, `.claude/` et `.github/` : `regles-intactes` échoue, c'est voulu. "
             "Merge avec le droit de contournement."
         ),
         "",
@@ -301,7 +333,7 @@ def traiter(depot: Path, appliquer: bool, diff: bool, version: str) -> None:
                 "commit",
                 "-q",
                 "-m",
-                f"chore: modèle v{version} (WORKFLOW, skills, settings)\n\n"
+                f"chore: modèle v{version} (WORKFLOW, skills, settings, CI)\n\n"
                 "Recopié depuis Axel687/modele-projet par outils-modele/sync_modele.py.\n\n"
                 "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
             )
