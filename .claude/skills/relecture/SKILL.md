@@ -44,9 +44,9 @@ En `xhigh`, la PR attend en plus l'accord d'Axel avant le merge, même si la rev
 - Cycle 1 : tout le diff de la PR.
 - Cycles 2 et 3 : seulement ce qui a changé depuis le dernier SHA relu. Donne à la revue la liste des remarques déjà postées : elle ne les répète pas.
 - **Cycles 2 et 3, d'abord les correctifs** : pour chaque « Important » du cycle précédent marqué `[corrigée]`, vérifier les trois éléments de l'étape 6 (la classe, le test, la preuve qu'il échouait avant). Si l'un manque, ou si le test ne couvre que le cas cité et pas la classe, l'« Important » est reposté tel quel, avec ce qui manque.
-- **Cycle de clôture** : si le dernier cycle a trouvé des « Important » et que l'auteur les a corrigés, une revue `low` sur le seul diff des correctifs vérifie qu'ils sont complets et ne cassent rien. Elle ne compte pas dans les 3 cycles. Elle ne cherche rien d'autre. Pas de merge sans elle.
+- **Cycle de clôture** : si des correctifs ont été poussés après la dernière revue, une revue `low` sur leur seul diff vérifie qu'ils sont complets et ne cassent rien. Elle ne compte pas dans les 3 cycles et ne cherche rien d'autre. Si la dernière revue n'a trouvé aucun « Important » et que rien n'a été poussé depuis, elle n'a pas lieu. Sinon, pas de merge sans elle.
 
-Lance `/code-review <effort> <numéro de la PR>`. Ajoute `--comment` s'il fonctionne dans cette session ; sinon, poste toi-même le résultat (étape 5).
+Lance `/code-review <effort> <numéro de la PR>`. Ajoute `--comment` s'il fonctionne dans cette session ; sinon, poste toi-même le résultat (étape 5). Si `/code-review` ne peut pas viser le bon périmètre (plage de commits, autre worktree), relis à la main avec les mêmes règles et écris-le dans la review.
 
 Rappelle à la revue :
 
@@ -58,7 +58,12 @@ Rappelle à la revue :
 
 ## 5. Poster une seule review
 
-**Ce qui est « Important »** : un bug que le diff introduit ou aggrave, dans le périmètre du contrat, avec un scénario d'échec concret (entrée ou état → mauvais résultat). Tout le reste est « Nit » ou « Préexistant ». Aux cycles 2 et 3, une remarque sur du code que le diff relu ne touche pas est « Préexistant », même si elle est grave : elle devient une issue, pas un fil bloquant.
+**Ce qui est « Important »** :
+
+- un bug dans le code de la PR (tout son diff, pas seulement le diff de ce cycle), avec un scénario d'échec concret (entrée ou état → mauvais résultat) ;
+- un critère du contrat que la PR annonce couvrir et ne livre pas. Retirer un critère du périmètre de la PR demande une décision d'Axel écrite ; sans elle, c'est un « Important ».
+
+« Préexistant » ne concerne que du code que la PR ne modifie pas. Ramener un « Important » de `/code-review` en « Nit » demande une raison écrite dans le résumé.
 
 - Titre : « Revue n° k ». Puis le nombre de remarques par sévérité, ou « Aucun problème trouvé ».
 - Chaque « Important » est posté **en ligne**, sur son fichier et sa ligne : c'est le fil ouvert qui bloque le merge (règle « conversations résolues »). Chaque remarque dit : l'affirmation, un scénario d'échec concret, **la classe du bug** (la règle générale enfreinte, en une phrase, pas la ligne).
@@ -69,14 +74,14 @@ Rappelle à la revue :
 
 **Corriger la classe, pas la ligne.** Pour chaque « Important », dans cet ordre :
 
-1. Chercher toutes les occurrences de la classe dans le diff de la PR (et dans le code qu'il appelle), pas seulement la ligne citée.
+1. Chercher toutes les occurrences de la classe dans le diff de la PR (et dans le code qu'il appelle), pas seulement la ligne citée. Noter la recherche faite (commande ou fichiers relus) et les occurrences trouvées : « aucune autre » sans recherche écrite ne compte pas.
 2. Écrire un test qui couvre la classe : paramétré sur plusieurs formes, ou test de propriétés. Le lancer **sur le code d'avant le correctif** : il doit échouer.
 3. Corriger, de préférence en un seul point par lequel toutes les occurrences passent.
 4. Si c'est la 2e fois que la classe apparaît dans le chantier, vérifier les autres PR ouvertes du chantier.
 
 Puis répondre au fil, en commençant par une étiquette, et le fermer :
 
-- `[corrigée]` + **trois éléments** : la classe en une phrase ; le nom du test qui la couvre ; la preuve qu'il échouait avant (sortie du test sur le SHA précédent, ou mutation). Puis le SHA du correctif. Sans ces trois éléments, le fil est rouvert au cycle suivant.
+- `[corrigée]` + **trois éléments** : la classe en une phrase ; le nom du test qui la couvre ; la preuve qu'il échouait avant (sortie du test sur le SHA précédent ; une mutation si le code était déjà juste et que seul le test manquait). Puis le SHA du correctif, et ce que le correctif ajoute de nouveau (état, migration, verrou, configuration) : c'est là que le cycle suivant regarde d'abord, car un correctif amène souvent l'« Important » suivant. Sans ces trois éléments, le fil est rouvert au cycle suivant.
 - `[rejetée]` + la raison (la remarque est fausse) ;
 - `[voulue]` + la raison (le comportement est voulu) ;
 - `[sans importance]` + la raison.
