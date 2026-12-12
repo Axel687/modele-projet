@@ -28,6 +28,44 @@ ancien texte
 """
 
 
+CI_PROJET = """jobs:
+  verifier:
+    steps:
+      - run: make test
+  regles-intactes:
+    steps:
+      - run: |
+          changes=$(git diff --name-only "$BASE_SHA"...HEAD -- WORKFLOW.md CLAUDE.md .claude/)
+"""
+
+
+class CiRegles(unittest.TestCase):
+    def test_ajoute_github_sans_toucher_au_reste(self):
+        nouveau, alerte = s.ci_regles_etendues(CI_PROJET)
+        self.assertIsNone(alerte)
+        self.assertIn("-- WORKFLOW.md CLAUDE.md .claude/ .github/)", nouveau)
+        self.assertEqual(nouveau.replace(" .github/)", ")"), CI_PROJET)
+
+    def test_idempotent(self):
+        nouveau, _ = s.ci_regles_etendues(CI_PROJET)
+        self.assertEqual(s.ci_regles_etendues(nouveau), (None, None))
+
+    def test_ligne_modifiee_dans_le_projet_alerte_sans_rien_changer(self):
+        texte = CI_PROJET.replace(".claude/)", ".claude/ docs/)")
+        nouveau, alerte = s.ci_regles_etendues(texte)
+        self.assertIsNone(nouveau)
+        self.assertIn("à la main", alerte)
+
+    def test_ligne_absente_alerte(self):
+        nouveau, alerte = s.ci_regles_etendues("jobs: {}\n")
+        self.assertIsNone(nouveau)
+        self.assertIsNotNone(alerte)
+
+    def test_le_modele_lui_meme_est_deja_a_jour(self):
+        ci = (Path(__file__).resolve().parent.parent / s.CI).read_text()
+        self.assertIn(s.REGLES_NOUVEAU, ci)
+
+
 class Verify(unittest.TestCase):
     def test_garde_la_section_du_projet_et_prend_le_reste_du_modele(self):
         r = s.verify_fusionne(VERIFY_MODELE, VERIFY_PROJET)

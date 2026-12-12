@@ -43,7 +43,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          changes=$(git diff --name-only "$BASE_SHA"...HEAD -- WORKFLOW.md CLAUDE.md .claude/)
+          changes=$(git diff --name-only "$BASE_SHA"...HEAD -- WORKFLOW.md CLAUDE.md .claude/ .github/)
           if [ -n "$changes" ]; then
             echo "Cette PR modifie des fichiers de règles :"
             echo "$changes"
