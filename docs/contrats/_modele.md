@@ -54,4 +54,4 @@ Critères vérifiables par une machine, et comment on les vérifie.
 
 ## Classes de bugs du chantier
 
-Tenues dans `docs/classes/<but>.md` par le skill `relecture` (étape 7), en ajout seulement. Chaque worker le lit avant de coder.
+Tenues dans `docs/classes/<but>/`, un fichier par PR, par le skill `relecture` (étape 7), en ajout seulement. Chaque worker les lit avant de coder.

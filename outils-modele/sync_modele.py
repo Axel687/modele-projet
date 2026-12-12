@@ -263,7 +263,7 @@ def corps_pr(version: str, alertes: list[str], manquantes: list[str], stat: str)
         (
             "Les fichiers maîtres sont copiés tels quels. `verify` garde sa section « Ce projet ». "
             "`.claude/settings.json` reçoit les règles `deny` du modèle, sans rien perdre. "
-            "Dans `.github/workflows/ci.yml`, seul le job `regles-intactes` change : il surveille aussi `.github/`."
+            "Dans `.github/workflows/ci.yml`, seul le job `regles-intactes` peut changer : il surveille aussi `.github/` (voir le diff)."
         ),
         "",
         "## Écarts au modèle",
@@ -348,7 +348,7 @@ def traiter(depot: Path, appliquer: bool, diff: bool, version: str) -> None:
                     "--head",
                     branche,
                     "--title",
-                    f"chore: modèle v{version} (WORKFLOW, skills, settings)",
+                    f"chore: modèle v{version} (WORKFLOW, skills, settings, CI)",
                     "--body",
                     corps_pr(version, alertes, manquantes, stat),
                 ],
