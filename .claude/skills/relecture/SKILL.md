@@ -45,7 +45,7 @@ En `xhigh`, la PR attend en plus l'accord d'Axel avant le merge, même si la rev
 
 - **Cycle 1** : tout le diff de la PR.
 - **Cycles 2 et 3** : seulement ce qui a changé depuis le dernier SHA relu. Donne à la revue la liste des remarques déjà postées : elle ne les répète pas. Elle vérifie **d'abord les correctifs** : pour chaque « Important » du cycle précédent marqué `[corrigée]`, les éléments de l'étape 6 (la classe, la recherche des occurrences, le test et la preuve qu'il échouait avant, ou l'avant/après pour ce qui ne s'exécute pas). Si l'un manque, ou si le test ne couvre que le cas cité et pas la classe, l'« Important » est reposté tel quel, avec ce qui manque. Des correctifs poussés après le cycle 1 ou 2 sont relus par le cycle suivant : il n'y a pas de clôture avant le cycle 3.
-- **Clôture** (seulement après le cycle 3, si des correctifs ont été poussés depuis) : une revue titrée « Clôture », à l'effort de l'étape 3 (`low`, ou `xhigh` en zone sensible),, sur le seul diff de ces correctifs. Elle vérifie qu'ils sont complets et ne cassent rien, et ne cherche rien d'autre. Il y en a une au plus. Si elle trouve un problème, on ne corrige pas une nouvelle fois : on remonte à Axel (étape 2). Si la revue n° 3 n'a trouvé aucun « Important » et que rien n'a été poussé depuis, elle n'a pas lieu. Sinon, pas de merge sans elle. Tout commit poussé après la clôture remonte à Axel avant le merge.
+- **Clôture** (seulement après le cycle 3, si des correctifs ont été poussés depuis) : une revue titrée « Clôture », à l'effort de l'étape 3 (`low`, ou `xhigh` en zone sensible) : elle porte sur le seul diff de ces correctifs. Elle vérifie qu'ils sont complets et ne cassent rien, et ne cherche rien d'autre. Il y en a une au plus. Si elle trouve un problème, on ne corrige pas une nouvelle fois : on remonte à Axel (étape 2). Si la revue n° 3 n'a trouvé aucun « Important » et que rien n'a été poussé depuis, elle n'a pas lieu. Sinon, pas de merge sans elle. Tout commit poussé après la clôture remonte à Axel avant le merge.
 
 Lance `/code-review <effort> <numéro de la PR>`. Ajoute `--comment` s'il fonctionne dans cette session ; sinon, poste toi-même le résultat (étape 5). Si `/code-review` ne peut pas viser le bon périmètre (plage de commits, autre worktree), relis à la main avec les mêmes règles et écris-le dans la review.
 
@@ -97,7 +97,7 @@ Ces étiquettes servent au skill `propositions`.
 **Qui** : l'auteur, dans le commit de correctif. **Où** : `docs/classes/<but>/<branche>.md` (le nom de la branche, `/` remplacé par `-`), un fichier par PR : des PR parallèles n'écrivent jamais le même fichier. **Quoi** : une ligne par « Important », **même si la classe est déjà notée** ailleurs. Une classe déjà vue reprend mot pour mot le texte de sa première ligne, pour qu'on puisse compter ses retours.
 
 ```
-- <classe en une phrase> — test : <nom du test, « à écrire » ou « non testable »> — vue dans : #<PR> revue n° <k>, « Clôture » ou « cycle 0 »
+- <classe en une phrase> — test : <nom du test, « à écrire » ou « non testable »> — vue dans : #<PR> revue n° <k>, ou « cycle 0 »
 ```
 
 Les fichiers sont en ajout seulement. Chaque worker du chantier lit `docs/classes/<but>/` avant de coder et ajoute un test pour chaque classe qui touche sa tâche. Une classe d'une PR encore ouverte n'est visible des autres qu'après son merge dans `release/<but>`, sauf par l'étape 6.4. Le skill `propositions` compte, en fin de chantier, les PR où chaque classe revient.
